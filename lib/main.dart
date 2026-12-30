@@ -17,16 +17,24 @@ Future<void> main() async {
     debugPrint('Không thể tải .env, chuyển sang cấu hình mặc định: $e');
   }
 
-  await Supabase.initialize(
-    url: SupabaseConstants.supabaseUrl,
-    publishableKey: SupabaseConstants.publishableKey,
-  );
+  String? initError;
+  try {
+    await Supabase.initialize(
+      url: SupabaseConstants.supabaseUrl,
+      publishableKey: SupabaseConstants.publishableKey,
+    ).timeout(const Duration(seconds: 12));
+  } catch (e) {
+    initError = e.toString();
+    debugPrint('Lỗi khởi tạo Supabase: $e');
+  }
 
-  runApp(const ProviderScope(child: CampusTradeApp()));
+  runApp(ProviderScope(child: CampusTradeApp(initError: initError)));
 }
 
 class CampusTradeApp extends ConsumerWidget {
-  const CampusTradeApp({super.key});
+  final String? initError;
+
+  const CampusTradeApp({super.key, this.initError});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,7 +48,21 @@ class CampusTradeApp extends ConsumerWidget {
       themeMode: themeMode,
       builder: (context, child) =>
           child == null ? const SizedBox.shrink() : _PhoneFrame(child: child),
-      home: const AuthGate(),
+      home: initError != null
+          ? Scaffold(
+              body: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Center(
+                    child: Text(
+                      'Không thể khởi tạo ứng dụng:\n$initError',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : const AuthGate(),
     );
   }
 }
