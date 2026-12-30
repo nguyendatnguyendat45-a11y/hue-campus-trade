@@ -6,18 +6,17 @@ class SupabaseConstants {
   static const String _defaultPublishableKey =
       'sb_publishable_WnscL5T9HyCoNJ4EqmnypQ_LW3bSCl1';
 
-  static String get supabaseUrl {
-    final val = dotenv.env['SUPABASE_URL']?.trim();
-    if (val != null && val.isNotEmpty) return val;
-    return _defaultSupabaseUrl;
+  static String? _readEnv(String key) {
+    if (!dotenv.isInitialized) return null;
+    final val = dotenv.env[key]?.trim();
+    return (val != null && val.isNotEmpty) ? val : null;
   }
 
-  static String get publishableKey {
-    // Hỗ trợ linh hoạt cả SUPABASE_PUBLISHABLE_KEY hoặc SUPABASE_ANON_KEY từ biến môi trường
-    final key = (dotenv.env['SUPABASE_PUBLISHABLE_KEY'] ??
-            dotenv.env['SUPABASE_ANON_KEY'])
-        ?.trim();
-    if (key != null && key.isNotEmpty) return key;
-    return _defaultPublishableKey;
-  }
+  static String get supabaseUrl =>
+      _readEnv('SUPABASE_URL') ?? _defaultSupabaseUrl;
+
+  static String get publishableKey =>
+      _readEnv('SUPABASE_PUBLISHABLE_KEY') ??
+      _readEnv('SUPABASE_ANON_KEY') ??
+      _defaultPublishableKey;
 }
