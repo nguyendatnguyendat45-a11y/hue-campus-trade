@@ -43,11 +43,60 @@ class AdminController {
   AdminController(this._client);
 
   Future<Map<String, dynamic>> getStats() async {
-    final res = await _client.rpc('get_admin_stats');
-    if (res is Map) {
-      return Map<String, dynamic>.from(res);
+    try {
+      final res = await _client.rpc('get_admin_stats');
+      if (res is Map) {
+        return Map<String, dynamic>.from(res);
+      }
+    } catch (_) {
+      // Fallback khi RPC get_admin_stats chưa được cài đặt hoặc bị lỗi trên DB
     }
-    return {};
+
+    final profiles =
+        await _client.from('profiles').select('is_banned, verification_status, university');
+    final products = await _client.from('products').select('status');
+    final reports =
+        await _client.from('reports').select('id').eq('status', 'pending');
+
+    final profileList = List<Map<String, dynamic>>.from(profiles as List);
+    final productList = List<Map<String, dynamic>>.from(products as List);
+    final reportList = List<Map<String, dynamic>>.from(reports as List);
+
+    final uniCounts = <String, int>{};
+    int bannedUsers = 0;
+    int pendingVerifications = 0;
+    for (final p in profileList) {
+      if (p['is_banned'] == true) bannedUsers++;
+      if (p['verification_status'] == 'pending') pendingVerifications++;
+      final uni = (p['university'] as String?)?.trim() ?? '';
+      if (uni.isNotEmpty) {
+        uniCounts[uni] = (uniCounts[uni] ?? 0) + 1;
+      }
+    }
+
+    final sortedUnis = uniCounts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+
+    int activeProducts = 0;
+    int soldProducts = 0;
+    for (final prod in productList) {
+      final status = prod['status'];
+      if (status == 'available') activeProducts++;
+      if (status == 'sold') soldProducts++;
+    }
+
+    return {
+      'total_users': profileList.length,
+      'banned_users': bannedUsers,
+      'total_products': productList.length,
+      'active_products': activeProducts,
+      'sold_products': soldProducts,
+      'pending_reports': reportList.length,
+      'pending_verifications': pendingVerifications,
+      'university_stats': sortedUnis
+          .map((e) => {'university': e.key, 'count': e.value})
+          .toList(),
+    };
   }
 
   Future<List<ReportModel>> getReports({String status = 'pending'}) async {

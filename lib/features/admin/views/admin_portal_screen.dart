@@ -45,7 +45,7 @@ class _AdminPortalScreenState extends ConsumerState<AdminPortalScreen> {
           ],
         ),
         content: const Text(
-          'Bạn có chắc chắn muốn đăng xuất khỏi Cổng Quản trị viên Đại học Huế không?',
+          'Bạn có chắc chắn muốn đăng xuất khỏi Cổng Quản trị viên CameraHub không?',
           style: TextStyle(fontSize: 13),
         ),
         actions: [
@@ -104,7 +104,7 @@ class _AdminPortalScreenState extends ConsumerState<AdminPortalScreen> {
               ),
               const SizedBox(width: 8),
               const Text(
-                'Quản trị ĐH Huế',
+                'Quản trị CameraHub',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ],
@@ -121,7 +121,7 @@ class _AdminPortalScreenState extends ConsumerState<AdminPortalScreen> {
               },
               icon: const Icon(Icons.storefront_outlined, size: 16),
               label: const Text(
-                'Xem Chợ SV',
+                'Xem Chợ',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
               ),
               style: FilledButton.styleFrom(
@@ -170,7 +170,7 @@ class _AdminPortalScreenState extends ConsumerState<AdminPortalScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('Duyệt thẻ SV'),
+                    const Text('Duyệt xác minh'),
                     if (pendingVerificationsCount > 0) ...[
                       const SizedBox(width: 6),
                       Container(
@@ -202,7 +202,7 @@ class _AdminPortalScreenState extends ConsumerState<AdminPortalScreen> {
               ),
               const Tab(
                 icon: Icon(Icons.people_outline, size: 18),
-                text: 'Quản lý SV',
+                text: 'Thành viên',
                 iconMargin: EdgeInsets.only(bottom: 2),
               ),
             ],
@@ -319,7 +319,7 @@ class _AnalyticsTab extends ConsumerWidget {
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: const Text(
-                                      'ADMIN ĐH HUẾ',
+                                      'ADMIN CAMERAHUB',
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontSize: 9,
@@ -331,7 +331,7 @@ class _AnalyticsTab extends ConsumerWidget {
                               ),
                               const SizedBox(height: 4),
                               const Text(
-                                'Đại học Huế - Campus Trade Hub',
+                                'CameraHub - Quản trị hệ thống',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,
@@ -339,9 +339,9 @@ class _AnalyticsTab extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              const Text(
-                                'Tài khoản: admin@hueuni.edu.vn · Mã: ADMIN01',
-                                style: TextStyle(
+                              Text(
+                                'Tài khoản: ${ref.read(supabaseClientProvider).auth.currentUser?.email ?? 'admin@camerahub.vn'}',
+                                style: const TextStyle(
                                   color: Colors.white70,
                                   fontSize: 12,
                                 ),
@@ -377,7 +377,7 @@ class _AnalyticsTab extends ConsumerWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          'DỮ LIỆU THỜI GIAN THỰC • ĐẠI HỌC HUẾ',
+                          'DỮ LIỆU THỜI GIAN THỰC • CAMERAHUB',
                           style: TextStyle(
                             color: AppColors.primaryDarkOf(context),
                             fontSize: 11,
@@ -396,7 +396,7 @@ class _AnalyticsTab extends ConsumerWidget {
                         Expanded(
                           child: _buildMetricCard(
                             context,
-                            title: 'Tổng sinh viên',
+                            title: 'Tổng thành viên',
                             value: '$totalUsers',
                             subtitle: 'Đã xác thực email',
                             icon: Icons.people_outline,
@@ -455,7 +455,7 @@ class _AnalyticsTab extends ConsumerWidget {
                         Expanded(
                           child: _buildMetricCard(
                             context,
-                            title: 'Tổng sinh viên',
+                            title: 'Tổng thành viên',
                             value: '$totalUsers',
                             subtitle: 'Đã xác thực email',
                             icon: Icons.people_outline,
@@ -516,9 +516,9 @@ class _AnalyticsTab extends ConsumerWidget {
 
                   const SizedBox(height: 24),
 
-                  // Thống kê theo trường thành viên
+                  // Thống kê theo khu vực / đơn vị
                   Text(
-                    'Sinh viên theo Trường / Khoa thành viên',
+                    'Thành viên theo Khu vực / Đơn vị',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
@@ -540,7 +540,7 @@ class _AnalyticsTab extends ConsumerWidget {
                             padding: const EdgeInsets.all(20.0),
                             child: Center(
                               child: Text(
-                                'Chưa có dữ liệu phân bố trường',
+                                'Chưa có dữ liệu phân bố thành viên',
                                 style: TextStyle(
                                   color: AppColors.textSecondaryOf(context),
                                   fontSize: 13,
@@ -600,7 +600,7 @@ class _AnalyticsTab extends ConsumerWidget {
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
-                                    '$count SV',
+                                    '$count TV',
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
@@ -951,7 +951,7 @@ class _ReportsTab extends ConsumerWidget {
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
-                                          'Người bán: ${seller?.fullName ?? "Sinh viên"} (${seller?.studentId ?? "N/A"}) - ${seller?.university ?? ""}',
+                                          'Người bán: ${seller?.fullName ?? "Thành viên"} (${seller?.studentId ?? "N/A"}) - ${seller?.university ?? ""}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
@@ -1088,7 +1088,7 @@ class _ReportsTab extends ConsumerWidget {
                                 ),
                                 icon: const Icon(Icons.block, size: 14),
                                 label: const Text(
-                                  'Khóa SV',
+                                  'Khóa TK',
                                   style: TextStyle(fontSize: 12),
                                 ),
                                 onPressed: () => _showBanDialog(
@@ -1171,7 +1171,7 @@ class _ReportsTab extends ConsumerWidget {
     String productId,
   ) {
     final reasonController = TextEditingController(
-      text: 'Vi phạm nghiêm trọng quy chế mua bán sinh viên Đại học Huế',
+      text: 'Vi phạm nghiêm trọng quy chế giao dịch CameraHub',
     );
 
     showDialog(
@@ -1197,7 +1197,7 @@ class _ReportsTab extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'MSSV: ${seller.studentId ?? "N/A"} - ${seller.university}',
+              'Mã định danh: ${seller.studentId ?? "N/A"} - ${seller.university}',
               style: TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondaryOf(context),
@@ -1310,7 +1310,7 @@ class _UsersTab extends ConsumerWidget {
                     return TextField(
                       controller: searchController,
                       decoration: InputDecoration(
-                        hintText: 'Tìm theo MSSV, Họ tên hoặc Trường...',
+                        hintText: 'Tìm theo Mã định danh, Họ tên hoặc Khu vực...',
                         prefixIcon: const Icon(Icons.search, size: 20),
                         suffixIcon: value.text.isNotEmpty
                             ? IconButton(
@@ -1392,7 +1392,7 @@ class _UsersTab extends ConsumerWidget {
                             height: MediaQuery.of(context).size.height * 0.5,
                             child: Center(
                               child: Text(
-                                'Không tìm thấy sinh viên phù hợp',
+                                'Không tìm thấy thành viên phù hợp',
                                 style: TextStyle(
                                   color: AppColors.textSecondaryOf(context),
                                   fontSize: 13,
@@ -1492,7 +1492,7 @@ class _UsersTab extends ConsumerWidget {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        'MSSV: ${user.studentId ?? "N/A"} · ${user.university}',
+                                        'Mã: ${user.studentId ?? "N/A"} · ${user.university}',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: AppColors.textSecondaryOf(
@@ -1678,7 +1678,7 @@ class _UsersTab extends ConsumerWidget {
     UserProfile user,
   ) {
     final reasonController = TextEditingController(
-      text: 'Vi phạm quy chế trao đổi mua bán sinh viên Đại học Huế',
+      text: 'Vi phạm quy chế trao đổi mua bán CameraHub',
     );
 
     showDialog(
@@ -1767,7 +1767,7 @@ class _VerificationsTab extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Thẻ SV: ${student.fullName}'),
+        title: Text('Xác minh: ${student.fullName}'),
         content: SizedBox(
           width: 600,
           child: InteractiveViewer(
@@ -1796,12 +1796,12 @@ class _VerificationsTab extends ConsumerWidget {
     UserProfile user,
   ) {
     final reasonController = TextEditingController(
-      text: 'Ảnh thẻ sinh viên chưa rõ nét hoặc không khớp thông tin tài khoản',
+      text: 'Ảnh giấy tờ xác minh chưa rõ nét hoặc không khớp thông tin tài khoản',
     );
     const quickReasons = [
       'Ảnh thẻ bị mờ / chói sáng',
-      'MSSV trên thẻ không khớp hồ sơ',
-      'Không phải thẻ sinh viên Đại học Huế',
+      'Thông tin trên giấy tờ không khớp hồ sơ',
+      'Ảnh giấy tờ xác minh không hợp lệ hoặc bị che khuất',
     ];
 
     showDialog(
@@ -1943,7 +1943,7 @@ class _VerificationsTab extends ConsumerWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Tất cả ảnh thẻ sinh viên gửi lên đều đã được xử lý.',
+                            'Tất cả ảnh xác minh gửi lên đều đã được xử lý.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 13,
@@ -2008,7 +2008,7 @@ class _VerificationsTab extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'MSSV: ${student.studentId ?? 'Chưa cập nhật'} • ${student.university.isNotEmpty ? student.university : 'Đại học Huế'}',
+                                  'Mã: ${student.studentId ?? 'Chưa cập nhật'} • ${student.university.isNotEmpty ? student.university : 'CameraHub'}',
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     color: AppColors.textSecondaryOf(context),
@@ -2062,11 +2062,11 @@ class _VerificationsTab extends ConsumerWidget {
                             student: student,
                           ),
                           icon: const Icon(Icons.zoom_in),
-                          label: const Text('Xem ảnh thẻ sinh viên'),
+                          label: const Text('Xem ảnh xác minh'),
                         )
                       else
                         const Text(
-                          'Không có ảnh thẻ riêng tư. Yêu cầu sinh viên gửi lại ảnh.',
+                          'Không có ảnh xác minh riêng tư. Yêu cầu thành viên gửi lại ảnh.',
                         ),
                       const SizedBox(height: 14),
                       Row(
