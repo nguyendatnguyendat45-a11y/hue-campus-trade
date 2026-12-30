@@ -1,0 +1,10 @@
+BAN SAO MA NGUON CAMPUS TRADE
+Khong bao gom .env, lich su Git, build, cache, cau hinh rieng cua may va khoa ky ung dung.
+1. Cai Flutter phu hop voi pubspec.yaml.
+2. Tu tao file .env tai thu muc goc, them:
+   SUPABASE_URL=<URL Supabase cua ban>
+   SUPABASE_PUBLISHABLE_KEY=<publishable key cua ban>
+3. Chay flutter pub get.
+4. Neu dung backend moi: xem docs/setup_guide.md va docs/database_schema.sql.
+5. Chay flutter run -d chrome (Web) hoac flutter run (thiet bi).
+Xem README.md va docs/ de biet chi tiet.
