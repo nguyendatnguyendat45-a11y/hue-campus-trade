@@ -52,15 +52,28 @@ class AdminController {
       // Fallback khi RPC get_admin_stats chưa được cài đặt hoặc bị lỗi trên DB
     }
 
-    final profiles =
-        await _client.from('profiles').select('is_banned, verification_status, university');
-    final products = await _client.from('products').select('status');
-    final reports =
-        await _client.from('reports').select('id').eq('status', 'pending');
+    Future<List<Map<String, dynamic>>> safeSelect(
+      Future<dynamic> Function() query,
+    ) async {
+      try {
+        final rows = await query();
+        return List<Map<String, dynamic>>.from(rows as List);
+      } catch (_) {
+        return const [];
+      }
+    }
 
-    final profileList = List<Map<String, dynamic>>.from(profiles as List);
-    final productList = List<Map<String, dynamic>>.from(products as List);
-    final reportList = List<Map<String, dynamic>>.from(reports as List);
+    final results = await Future.wait([
+      safeSelect(() => _client.from('profiles').select()),
+      safeSelect(() => _client.from('products').select('status')),
+      safeSelect(
+        () => _client.from('reports').select('id').eq('status', 'pending'),
+      ),
+    ]);
+
+    final profileList = results[0];
+    final productList = results[1];
+    final reportList = results[2];
 
     final uniCounts = <String, int>{};
     int bannedUsers = 0;

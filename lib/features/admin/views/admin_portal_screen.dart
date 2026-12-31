@@ -656,7 +656,7 @@ class _AnalyticsTab extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
-                      onPressed: () => ref.invalidate(adminReportsProvider),
+                      onPressed: () => ref.invalidate(adminStatsProvider),
                       icon: const Icon(Icons.refresh, size: 16),
                       label: const Text('Thử lại'),
                     ),
@@ -1149,7 +1149,7 @@ class _ReportsTab extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
-                      onPressed: () => ref.invalidate(adminReportsProvider),
+                      onPressed: () => ref.invalidate(adminStatsProvider),
                       icon: const Icon(Icons.refresh, size: 16),
                       label: const Text('Thử lại'),
                     ),
