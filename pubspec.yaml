@@ -92,6 +92,7 @@ flutter:
     - assets/images/bento_compact.jpg
     - assets/images/bento_flash.jpg
     - assets/images/hero_prime_lenses.jpg
+    - shorebird.yaml
 
   # To add assets to your application, add an assets section, like this:
   # assets:
