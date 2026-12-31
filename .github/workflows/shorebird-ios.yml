@@ -1,0 +1,90 @@
+name: Shorebird iOS (Release & Patch)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "release = tạo file .ipa gốc (lần đầu) | patch = đẩy bản cập nhật OTA"
+        required: true
+        default: "patch"
+        type: choice
+        options:
+          - release
+          - patch
+
+jobs:
+  shorebird-ios:
+    name: Shorebird iOS (${{ github.event.inputs.mode }})
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Shorebird
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: Prepare .env asset
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          if [ -n "$ENV_FILE" ]; then
+            printf '%s\n' "$ENV_FILE" > .env
+          else
+            touch .env
+          fi
+
+      - name: Verify Shorebird configuration
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        run: |
+          if [ -z "$SHOREBIRD_TOKEN" ]; then
+            echo "Thiếu secret SHOREBIRD_TOKEN trong GitHub Settings -> Secrets -> Actions."
+            exit 1
+          fi
+          if [ ! -f "shorebird.yaml" ]; then
+            echo "Chưa có file shorebird.yaml. Hãy chạy 'shorebird init' trên máy và push lên trước."
+            exit 1
+          fi
+
+      - name: Shorebird Release iOS (Unsigned IPA)
+        if: github.event.inputs.mode == 'release'
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        run: |
+          shorebird release ios --no-codesign -- --no-codesign || shorebird release ios --no-codesign
+
+      - name: Package Shorebird IPA
+        if: github.event.inputs.mode == 'release'
+        run: |
+          APP_PATH=""
+          if [ -d "build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app" ]; then
+            APP_PATH="build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app"
+          elif [ -d "build/ios/iphoneos/Runner.app" ]; then
+            APP_PATH="build/ios/iphoneos/Runner.app"
+          else
+            echo "Không tìm thấy Runner.app sau khi build Shorebird."
+            exit 1
+          fi
+          mkdir -p Payload
+          cp -r "$APP_PATH" Payload/
+          zip -r -y hue-campus-trade-shorebird.ipa Payload
+
+      - name: Upload Shorebird IPA artifact
+        if: github.event.inputs.mode == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hue-campus-trade-shorebird-ipa
+          path: hue-campus-trade-shorebird.ipa
+          retention-days: 14
+
+      - name: Shorebird Patch iOS (OTA Update)
+        if: github.event.inputs.mode == 'patch'
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        run: |
+          APP_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | tr -d '\r')
+          echo "Patching release version: $APP_VERSION"
+          shorebird patch ios --release-version="$APP_VERSION" --no-codesign
