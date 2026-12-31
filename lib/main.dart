@@ -11,24 +11,134 @@ import 'features/auth/views/auth_gate.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  try {
-    await dotenv.load(fileName: '.env');
-  } catch (e) {
-    debugPrint('Không thể tải .env, chuyển sang cấu hình mặc định: $e');
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    return Material(
+      color: Colors.white,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Center(
+            child: SingleChildScrollView(
+              child: Text(
+                'Lỗi hiển thị giao diện:\n${details.exceptionAsString()}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.red, fontSize: 13),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  };
+
+  runApp(const ProviderScope(child: _BootstrapApp()));
+}
+
+class _BootstrapApp extends StatefulWidget {
+  const _BootstrapApp();
+
+  @override
+  State<_BootstrapApp> createState() => _BootstrapAppState();
+}
+
+class _BootstrapAppState extends State<_BootstrapApp> {
+  bool _ready = false;
+  String? _initError;
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
   }
 
-  String? initError;
-  try {
-    await Supabase.initialize(
-      url: SupabaseConstants.supabaseUrl,
-      publishableKey: SupabaseConstants.publishableKey,
-    ).timeout(const Duration(seconds: 12));
-  } catch (e) {
-    initError = e.toString();
-    debugPrint('Lỗi khởi tạo Supabase: $e');
+  Future<void> _init() async {
+    setState(() {
+      _ready = false;
+      _initError = null;
+    });
+
+    try {
+      await dotenv.load(fileName: '.env');
+    } catch (e) {
+      debugPrint('Không thể tải .env, chuyển sang cấu hình mặc định: $e');
+    }
+
+    String? error;
+    try {
+      await Supabase.initialize(
+        url: SupabaseConstants.supabaseUrl,
+        publishableKey: SupabaseConstants.publishableKey,
+      ).timeout(const Duration(seconds: 12));
+    } catch (e) {
+      error = e.toString();
+      debugPrint('Lỗi khởi tạo Supabase: $e');
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _ready = true;
+      _initError = error;
+    });
   }
 
-  runApp(ProviderScope(child: CampusTradeApp(initError: initError)));
+  @override
+  Widget build(BuildContext context) {
+    if (!_ready) {
+      return const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          backgroundColor: Color(0xFF0E0E11),
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(
+                  color: Color(0xFFCC0000),
+                  strokeWidth: 2.5,
+                ),
+                SizedBox(height: 16),
+                Text(
+                  'Đang khởi tạo CameraHub...',
+                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_initError != null) {
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Không thể khởi tạo ứng dụng:\n$_initError',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: _init,
+                      child: const Text('Thử lại'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return const CampusTradeApp();
+  }
 }
 
 class CampusTradeApp extends ConsumerWidget {
