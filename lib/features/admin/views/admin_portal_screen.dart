@@ -8,6 +8,9 @@ import '../../../core/utils/error_formatter.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../auth/controllers/auth_controller.dart';
+import '../../chat/controllers/chat_controller.dart';
+import '../../chat/views/chat_detail_screen.dart';
+import '../../chat/views/chat_list_screen.dart';
 import '../../home/views/home_screen.dart';
 import '../../product/views/product_detail_screen.dart';
 import '../../profile/models/user_profile.dart';
@@ -91,7 +94,7 @@ class _AdminPortalScreenState extends ConsumerState<AdminPortalScreen> {
     final isMobile = Responsive.isMobile(context);
 
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Scaffold(
         appBar: AppBar(
           title: Row(
@@ -164,6 +167,11 @@ class _AdminPortalScreenState extends ConsumerState<AdminPortalScreen> {
                 text: 'Thống kê',
                 iconMargin: EdgeInsets.only(bottom: 2),
               ),
+              const Tab(
+                icon: Icon(Icons.chat_bubble_outline, size: 18),
+                text: 'Tin nhắn',
+                iconMargin: EdgeInsets.only(bottom: 2),
+              ),
               Tab(
                 iconMargin: const EdgeInsets.only(bottom: 2),
                 icon: const Icon(Icons.verified_user_outlined, size: 18),
@@ -211,6 +219,7 @@ class _AdminPortalScreenState extends ConsumerState<AdminPortalScreen> {
         body: TabBarView(
           children: [
             const _AnalyticsTab(),
+            const ChatListScreen(showAppBar: false),
             const _VerificationsTab(),
             _ReportsTab(),
             _UsersTab(
@@ -1520,8 +1529,48 @@ class _UsersTab extends ConsumerWidget {
                                 ),
                                 const SizedBox(width: 8),
 
-                                // Nút Khóa / Mở khóa
-                                if (!user.isAdmin)
+                                // Nút Nhắn tin & Khóa / Mở khóa
+                                if (!user.isAdmin) ...[
+                                  IconButton(
+                                    tooltip: 'Nhắn tin cho khách hàng',
+                                    icon: Icon(
+                                      Icons.chat_bubble_outline,
+                                      size: 20,
+                                      color: AppColors.primaryOf(context),
+                                    ),
+                                    onPressed: () async {
+                                      try {
+                                        final roomId = await ref
+                                            .read(chatControllerProvider)
+                                            .getOrCreateSupportChatRoom(
+                                              targetUserId: user.id,
+                                            );
+                                        if (!context.mounted) return;
+                                        await Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => ChatDetailScreen(
+                                              roomId: roomId,
+                                              otherUser: user,
+                                            ),
+                                          ),
+                                        );
+                                        ref.invalidate(chatRoomsProvider);
+                                      } catch (e) {
+                                        if (!context.mounted) return;
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              ErrorFormatter.format(e),
+                                            ),
+                                            backgroundColor: AppColors.error,
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  ),
                                   user.isBanned
                                       ? OutlinedButton(
                                           style: OutlinedButton.styleFrom(
@@ -1606,6 +1655,7 @@ class _UsersTab extends ConsumerWidget {
                                             ),
                                           ),
                                         ),
+                                ],
                               ],
                             ),
                           );

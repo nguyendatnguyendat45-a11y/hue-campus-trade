@@ -5,20 +5,59 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/error_formatter.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/responsive_layout.dart';
+import '../../auth/controllers/auth_controller.dart';
 import '../controllers/chat_controller.dart';
 import 'chat_detail_screen.dart';
 
 class ChatListScreen extends ConsumerWidget {
-  const ChatListScreen({super.key});
+  final bool showAppBar;
+  const ChatListScreen({super.key, this.showAppBar = true});
+
+  Future<void> _openAdminSupportChat(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    try {
+      final roomId =
+          await ref.read(chatControllerProvider).getOrCreateSupportChatRoom();
+      if (!context.mounted) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ChatDetailScreen(roomId: roomId),
+        ),
+      );
+      ref.invalidate(chatRoomsProvider);
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(ErrorFormatter.format(e)),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final chatRoomsAsync = ref.watch(chatRoomsProvider);
+    final isAdmin = ref.watch(currentProfileProvider).value?.isAdmin == true;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tin nhắn & Trao đổi'),
-      ),
+      appBar: showAppBar
+          ? AppBar(
+              title: const Text('Tin nhắn & Hỗ trợ'),
+              actions: [
+                if (!isAdmin)
+                  TextButton.icon(
+                    onPressed: () => _openAdminSupportChat(context, ref),
+                    icon: const Icon(Icons.support_agent, size: 18),
+                    label: const Text('Chat Admin'),
+                  ),
+              ],
+            )
+          : null,
       body: ResponsiveCenterBox(
         maxWidth: 800,
         child: RefreshIndicator(
@@ -58,11 +97,22 @@ class ChatListScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Hãy nhắn tin cho người bán khi tìm thấy giáo trình hay đồ ưng ý!',
+                            isAdmin
+                                ? 'Tin nhắn từ khách hàng sẽ hiển thị tại đây.'
+                                : 'Nhắn tin trực tiếp với Quản trị viên CameraHub để được tư vấn và hỗ trợ!',
                             style: TextStyle(
                                 fontSize: 13, color: AppColors.textSecondaryOf(context)),
                             textAlign: TextAlign.center,
                           ),
+                          if (!isAdmin) ...[
+                            const SizedBox(height: 16),
+                            FilledButton.icon(
+                              onPressed: () =>
+                                  _openAdminSupportChat(context, ref),
+                              icon: const Icon(Icons.support_agent, size: 18),
+                              label: const Text('Chat với Quản trị viên'),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -131,7 +181,7 @@ class ChatListScreen extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          otherUser?.fullName ?? 'Sinh viên',
+                          otherUser?.fullName ?? 'Khách hàng',
                           style: const TextStyle(fontWeight: FontWeight.bold),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -158,6 +208,17 @@ class ChatListScreen extends ConsumerWidget {
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
+                        )
+                      else
+                        const Text(
+                          'Tư vấn & Hỗ trợ CameraHub',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.primaryDark,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       Row(
                         children: [
@@ -176,7 +237,7 @@ class ChatListScreen extends ConsumerWidget {
                             child: Text(
                               otherUser != null
                                   ? '${otherUser.onlineStatusText} • ${otherUser.university}'
-                                  : 'Đại học Huế',
+                                  : 'CameraHub',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: isUserOnline

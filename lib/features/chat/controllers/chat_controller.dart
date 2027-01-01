@@ -11,12 +11,18 @@ final chatRoomsProvider = FutureProvider<List<ChatRoomModel>>((ref) async {
   if (userId == null) return [];
 
   final client = ref.watch(supabaseClientProvider);
+  final profile = ref.watch(currentProfileProvider).value;
+  final isAdmin = profile?.isAdmin == true;
 
-  final response = await client
+  var query = client
       .from('chat_rooms')
-      .select('*, products(*), buyer:chat_buyer(*), seller:chat_seller(*)')
-      .or('buyer_id.eq.$userId,seller_id.eq.$userId')
-      .order('updated_at', ascending: false);
+      .select('*, products(*), buyer:chat_buyer(*), seller:chat_seller(*)');
+
+  if (!isAdmin) {
+    query = query.or('buyer_id.eq.$userId,seller_id.eq.$userId');
+  }
+
+  final response = await query.order('updated_at', ascending: false);
 
   return (response as List)
       .map((e) => ChatRoomModel.fromJson(e as Map<String, dynamic>, userId))
@@ -80,6 +86,67 @@ class ChatController {
       if (concurrentRoom == null) rethrow;
       return concurrentRoom['id'] as String;
     }
+  }
+
+  Future<String> getOrCreateSupportChatRoom({String? targetUserId}) async {
+    final currentUser = _client.auth.currentUser;
+    if (currentUser == null) throw Exception('Vui lòng đăng nhập để nhắn tin');
+
+    try {
+      final res = await _client.rpc(
+        'get_or_create_support_chat_room',
+        params: {'p_target_user_id': targetUserId},
+      );
+      if (res is String && res.isNotEmpty) {
+        return res;
+      }
+    } catch (_) {
+      // Fallback nếu DB chưa chạy docs/admin_chat_setup.sql
+    }
+
+    final String buyerId;
+    final String sellerId;
+    if (targetUserId != null && targetUserId.isNotEmpty) {
+      buyerId = targetUserId;
+      sellerId = currentUser.id;
+    } else {
+      buyerId = currentUser.id;
+      final adminRow = await _client
+          .from('profiles')
+          .select('id')
+          .eq('role', 'admin')
+          .order('created_at', ascending: true)
+          .limit(1)
+          .maybeSingle();
+      if (adminRow == null) {
+        throw Exception('Chưa có tài khoản Quản trị viên trong hệ thống');
+      }
+      sellerId = adminRow['id'] as String;
+    }
+
+    if (buyerId == sellerId) {
+      throw Exception('Không thể tự nhắn tin với chính mình');
+    }
+
+    final existing = await _client
+        .from('chat_rooms')
+        .select('id')
+        .isFilter('product_id', null)
+        .eq('buyer_id', buyerId)
+        .eq('seller_id', sellerId)
+        .maybeSingle();
+    if (existing != null) return existing['id'] as String;
+
+    final inserted = await _client
+        .from('chat_rooms')
+        .insert({
+          'product_id': null,
+          'buyer_id': buyerId,
+          'seller_id': sellerId,
+        })
+        .select('id')
+        .single();
+    return inserted['id'] as String;
   }
 
   Future<void> sendMessage({

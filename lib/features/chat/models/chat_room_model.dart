@@ -3,7 +3,7 @@ import '../../profile/models/user_profile.dart';
 
 class ChatRoomModel {
   final String id;
-  final String productId;
+  final String? productId;
   final String buyerId;
   final String sellerId;
   final DateTime updatedAt;
@@ -13,7 +13,7 @@ class ChatRoomModel {
 
   ChatRoomModel({
     required this.id,
-    required this.productId,
+    this.productId,
     required this.buyerId,
     required this.sellerId,
     required this.updatedAt,
@@ -29,7 +29,7 @@ class ChatRoomModel {
 
     return ChatRoomModel(
       id: json['id'] as String,
-      productId: json['product_id'] as String,
+      productId: json['product_id'] as String?,
       buyerId: json['buyer_id'] as String,
       sellerId: json['seller_id'] as String,
       updatedAt: json['updated_at'] != null
